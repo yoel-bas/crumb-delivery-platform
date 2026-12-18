@@ -57,6 +57,8 @@ model Order {
   customerEmail     String
   deliveryAddress   String
   deliveryNotes     String?
+  deliveryLatitude  Float?
+  deliveryLongitude Float?
   status            OrderStatus  @default(PLACED)
   subtotalCents     Int
   deliveryFeeCents  Int

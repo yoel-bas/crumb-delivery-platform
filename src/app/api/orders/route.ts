@@ -9,7 +9,12 @@ const createOrderSchema = z.object({
   customerEmail: z.email(),
   deliveryAddress: z.string().trim().min(8).max(300),
   deliveryNotes: z.string().trim().max(500).optional(),
+  deliveryLatitude: z.number().min(-90).max(90).optional(),
+  deliveryLongitude: z.number().min(-180).max(180).optional(),
   items: z.array(z.object({ menuItemId: z.string().min(1), quantity: z.number().int().min(1).max(20) })).min(1).max(30),
+}).refine(order => (order.deliveryLatitude === undefined) === (order.deliveryLongitude === undefined), {
+  message: "Latitude and longitude must be provided together.",
+  path: ["deliveryLatitude"],
 });
 
 const SERVICE_FEE_CENTS = 149;

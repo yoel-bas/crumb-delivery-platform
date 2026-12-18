@@ -29,6 +29,8 @@ The restaurant catalog and menu are seeded in PostgreSQL. The storefront loads t
 4. The server validates the request with Zod, confirms all dishes belong to the selected open restaurant, recalculates fees from database records, then saves the order and order items inside a database transaction.
 5. The response includes a durable order ID and number. The public tracking endpoint deliberately omits the guest's email, address, and delivery notes.
 
+The delivery-area picker requests browser geolocation only after the customer clicks it. If permission is granted, the interface shows the current coordinates and includes them with a submitted order; if it is denied or unavailable, the customer can choose a sample area and enter a street address at checkout. Crumb does not send coordinates to a third-party geocoding service.
+
 Next.js runs its server code on Node.js here. Route Handlers are the backend API, so the project has one app and one deployment instead of a separate frontend and Node server.
 
 Checkout is still in demo mode: it creates a real local database order, but it does not collect payment. Authentication, role permissions, restaurant status updates, courier assignment, live tracking, and deployment configuration are future milestones.
