@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+model Restaurant {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  cuisine      String
+  rating       Decimal    @default(5.0) @db.Decimal(2, 1)
+  deliveryMins Int        @default(30)
+  deliveryFeeCents Int    @default(0)
+  isOpen       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  menuItems    MenuItem[]
+  orders       Order[]
+}
+
+model MenuItem {
+  id           String      @id @default(cuid())
+  restaurantId String
+  name         String
+  description  String
+  category     String
+  priceCents   Int
+  available    Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orderItems   OrderItem[]
+
+  @@index([restaurantId, category])
+  @@index([restaurantId, available])
+}
+
+model Order {
+  id                String       @id @default(cuid())
+  orderNumber       String       @unique
+  restaurantId      String
+  customerName      String
+  customerEmail     String
+  deliveryAddress   String
+  deliveryNotes     String?
+  status            OrderStatus  @default(PLACED)
+  subtotalCents     Int
+  deliveryFeeCents  Int
+  serviceFeeCents   Int
+  taxCents          Int
+  totalCents        Int
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  restaurant        Restaurant   @relation(fields: [restaurantId], references: [id])
+  items             OrderItem[]
+
+  @@index([restaurantId, status, createdAt])
+  @@index([customerEmail, createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  menuItemId     String
+  // Keep the purchase-time name and price if the restaurant edits its menu later.
+  itemName       String
+  unitPriceCents Int
+  quantity       Int
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+}
